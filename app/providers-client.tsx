@@ -63,6 +63,8 @@ export function ProvidersClient({ children }: { children: React.ReactNode }) {
             shieldPublishableKey,
             ethereumProviderPolicyId:
               process.env.NEXT_PUBLIC_OPENFORT_POLICY_ID,
+            createEncryptedSessionEndpoint:
+              "/api/openfort/encryption-session",
             recoverWalletAutomaticallyAfterAuth: false,
           }}
           uiConfig={{
