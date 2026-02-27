@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import Openfort from "@openfort/openfort-node";
 
 function requiredEnv(name: string) {
   const value = process.env[name];
@@ -19,7 +18,7 @@ export async function POST(request: Request) {
 
     void otpCode;
 
-    const openfortSecretKey = requiredEnv("OPENFORT_SECRET_KEY");
+    void requiredEnv("OPENFORT_SECRET_KEY");
     const shieldApiKey =
       process.env.OPENFORT_SHIELD_PUBLISHABLE_KEY ??
       process.env.NEXT_PUBLIC_OPENFORT_SHIELD_PUBLISHABLE_KEY;
@@ -28,13 +27,31 @@ export async function POST(request: Request) {
     }
     const shieldApiSecret = requiredEnv("OPENFORT_SHIELD_SECRET_KEY");
     const encryptionShare = requiredEnv("OPENFORT_SHIELD_ENCRYPTION_SHARE");
-
-    const openfort = new Openfort(openfortSecretKey);
-    const session = await openfort.createEncryptionSession(
-      shieldApiKey,
-      shieldApiSecret,
-      encryptionShare,
+    const response = await fetch(
+      "https://shield.openfort.io/project/encryption-session",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": shieldApiKey,
+          "x-api-secret": shieldApiSecret,
+        },
+        body: JSON.stringify({ encryption_part: encryptionShare }),
+        cache: "no-store",
+      },
     );
+
+    const payload = (await response.json().catch(() => ({}))) as {
+      message?: string;
+      session_id?: string;
+      code?: string;
+    };
+    if (!response.ok || !payload.session_id) {
+      const detail =
+        payload.message ?? `Shield returned ${response.status}`;
+      throw new Error(detail);
+    }
+    const session = payload.session_id;
 
     return NextResponse.json({ session });
   } catch (error) {
