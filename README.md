@@ -59,6 +59,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - `NEXT_PUBLIC_OPENFORT_DEFAULT_CHAIN` (`base-sepolia` for sandbox, `base` for production)
 - `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` (optional)
 - `NEXT_PUBLIC_EVM_RUSD_TOKEN` (sandbox default: Base Sepolia rUSD)
+- `NEXT_PUBLIC_MACHINES_PARTNER_EXTERNAL_USER_PREFIX` (optional, defaults to `openfort-demo`)
 
 ### Server
 
